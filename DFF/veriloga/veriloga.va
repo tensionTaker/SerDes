@@ -1,0 +1,32 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+module dff(q, qb, d, clk);
+	
+	// Port declarations
+	output q, qb;
+	input d, clk;
+	electrical q, qb, d, clk;
+
+	// Parameters
+	parameter real V_lh = 1.8;	   // Logic high voltage
+	parameter real V_ll = 0;	   // Logic low voltage
+	parameter real Vth = 0.9;  // Threshold voltage
+	parameter real tCQ = 10p;	   // Clock-to-Q delay
+	parameter real tr = 10p;	   // Rise/fall time for transition
+	parameter real tf = 10p;
+
+	// Internal variables
+	integer d_logic, q_logic;
+	
+	analog begin
+		@(cross(V(clk)-Vth, +1)) begin
+			d_logic = (V(d) > Vth) ? 1 : 0;
+			q_logic = d_logic;
+		end
+
+		V(q) <+ transition(q_logic ? V_lh : V_ll, tCQ, tr, tf);
+		V(qb) <+ transition(q_logic ? V_ll : V_lh, tCQ, tr, tf);
+	end
+
+endmodule

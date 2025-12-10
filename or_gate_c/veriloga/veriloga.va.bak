@@ -1,0 +1,31 @@
+// VerilogA for Assignment1, or_gate, veriloga
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module or_gate (in1, in2, out);
+    input in1, in2;
+    output out;
+    electrical in1, in2, out;
+
+    // Parameters
+    parameter real vdd = 1.8;   // supply voltage
+    parameter real vth = 0.9;   // switching threshold
+    parameter real td  = 1n;    // delay
+    parameter real tr  = 100p;  // rise time
+    parameter real tf  = 100p;  // fall time
+
+    real vtarget;  // target output voltage
+
+    analog begin
+        // Logic for OR gate
+        if ( (V(in1) > vth) || (V(in2) > vth) )
+            vtarget = vdd;   // at least one input high ? output high
+        else
+            vtarget = 0.0;   // otherwise ? output low
+
+        // Drive output smoothly
+        V(out) <+ transition(vtarget, td, tr, tf);
+    end
+endmodule
+

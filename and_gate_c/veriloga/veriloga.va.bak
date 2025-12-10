@@ -1,0 +1,9 @@
+// VerilogA for Assignment1, and_gate, veriloga
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module and_gate;
+
+
+endmodule

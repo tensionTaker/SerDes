@@ -1,0 +1,28 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+module not_gate (in, out);
+    input in;
+    output out;
+    electrical in, out;
+
+    // Parameters
+    parameter real vdd = 1.8;   // supply voltage
+    parameter real vth = 0.9;   // switching threshold
+    parameter real td  = 1n;    // delay
+    parameter real tr  = 100p;  // rise time
+    parameter real tf  = 100p;  // fall time
+
+    real vtarget;  // target voltage for output
+
+    analog begin
+        // Decide output target voltage
+        if (V(in) > vth)
+            vtarget = 0.0;
+        else
+            vtarget = vdd;
+
+        // Drive output with smooth transition
+        V(out) <+ transition(vtarget, td, tr, tf);
+    end
+endmodule

@@ -1,0 +1,32 @@
+`include "constants.vams"
+`include "disciplines.vams"
+
+module DLatch(q, qb, d, clk);
+	
+	// Port declarations
+	output q, qb;
+	input d, clk;
+	electrical q, qb, d, clk;
+
+	// Parameters
+	parameter real V_lh = 1.8;	   // Logic high voltage
+	parameter real V_ll = 0;	   // Logic low voltage
+	parameter real Vth = 0.5*V_lh;  // Threshold voltage
+	parameter real tDQ = 20p;	   // Data-to-Q delay (when transparent)
+	parameter real tr = 30p;	   // Rise/fall time for transition
+	parameter real tf = 30p;
+
+	// Internal variables
+	integer q_logic;
+	
+	analog begin
+		// Logic is transparent when clk is high
+		if (V(clk) > Vth) begin
+			q_logic = (V(d) > Vth) ? 1 : 0;
+		end
+		
+		V(q)  <+ transition(q_logic ? V_lh : V_ll, tDQ, tr, tf);
+		V(qb) <+ transition(q_logic ? V_ll : V_lh, tDQ, tr, tf);
+	end
+
+endmodule
